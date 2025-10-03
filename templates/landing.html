@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduAI Platform - Smart Learning & Teaching Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='landing.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="main-header">
+            <div class="logo">
+                <i class="fas fa-graduation-cap"></i>
+                <h1>Cognify</h1>
+            </div>
+            <p class="tagline">Empowering Education with AI - For Everyone! </p>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-content">
+                <h2>Transform Your Educational Experience</h2>
+                <p>AI-powered tools for smarter teaching and enhanced learning</p>
+            </div>
+        </section>
+
+        <!-- User Type Selection -->
+        <section class="user-selection">
+            <h3>Choose Your Role</h3>
+            <div class="role-cards">
+                <!-- Student Card -->
+                <div class="role-card student-card" onclick="selectRole('student')">
+                    <div class="card-icon">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                    <h4>I'm a Student</h4>
+                    <p>Transform your PDFs into interactive learning experiences</p>
+                    <ul class="features-list">
+                        <li><i class="fas fa-book-open"></i> Smart Topic Extraction</li>
+                        <li><i class="fas fa-question-circle"></i> AI-Generated Quizzes</li>
+                        <li><i class="fas fa-video"></i> Educational Videos</li>
+                        <li><i class="fas fa-comments"></i> Chat with Your PDFs</li>
+                    </ul>
+                    <button class="role-btn student-btn">
+                        Start Learning <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+
+                <!-- Teacher Card -->
+                <div class="role-card teacher-card" onclick="selectRole('teacher')">
+                    <div class="card-icon">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                    </div>
+                    <h4>I'm a Teacher</h4>
+                    <p>Streamline your teaching with AI-powered assessment and content creation</p>
+                    <ul class="features-list">
+                        <li><i class="fas fa-clipboard-check"></i> Automated Project Assessment</li>
+                        <li><i class="fas fa-chart-line"></i> Smart Grading with Confidence Levels</li>
+                        <li><i class="fas fa-images"></i> AI-Generated Presentations</li>
+                        <li><i class="fas fa-magic"></i> Visual Content Creator</li>
+                    </ul>
+                    <button class="role-btn teacher-btn">
+                        Start Teaching <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Overview -->
+        <section class="features-overview">
+            <h3>Powered by Advanced AI</h3>
+            <div class="ai-features">
+                <div class="ai-feature">
+                    <i class="fas fa-brain"></i>
+                    <h5>Gemini 2.5 Flash Lite</h5>
+                    <p>Advanced document understanding with vision capabilities</p>
+                </div>
+                <div class="ai-feature">
+                    <i class="fas fa-search"></i>
+                    <h5>Perplexity AI</h5>
+                    <p>Real-time research and video recommendations</p>
+                </div>
+                <div class="ai-feature">
+                    <i class="fas fa-image"></i>
+                    <h5>Nano Banana</h5>
+                    <p>AI-generated educational visuals and presentations</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="main-footer">
+            <p>&copy; 2025 EduAI Platform. Empowering education through artificial intelligence.</p>
+        </footer>
+    </div>
+
+    <script>
+        function selectRole(role) {
+            if (role === 'student') {
+                window.location.href = '/student';
+            } else if (role === 'teacher') {
+                window.location.href = '/teacher';
+            }
+        }
+
+        // Add hover effects and animations
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.role-card');
+            
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-10px) scale(1.02)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0) scale(1)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>

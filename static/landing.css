@@ -1,0 +1,328 @@
+/* Landing Page Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+    color: #333;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* Header */
+.main-header {
+    text-align: center;
+    margin-bottom: 40px;
+    color: white;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.logo i {
+    font-size: 3em;
+    color: #FFD700;
+}
+
+.logo h1 {
+    font-size: 2.8em;
+    font-weight: 700;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.tagline {
+    font-size: 1.3em;
+    opacity: 0.9;
+    font-weight: 300;
+}
+
+/* Hero Section */
+.hero {
+    text-align: center;
+    margin-bottom: 60px;
+    padding: 40px 0;
+}
+
+.hero-content h2 {
+    font-size: 2.5em;
+    color: white;
+    margin-bottom: 15px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.hero-content p {
+    font-size: 1.4em;
+    color: rgba(255,255,255,0.9);
+    font-weight: 300;
+}
+
+/* User Selection */
+.user-selection {
+    margin-bottom: 60px;
+}
+
+.user-selection h3 {
+    text-align: center;
+    font-size: 2.2em;
+    color: white;
+    margin-bottom: 40px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.role-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+    gap: 40px;
+    margin-bottom: 40px;
+}
+
+.role-card {
+    background: white;
+    border-radius: 20px;
+    padding: 40px;
+    text-align: center;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.role-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s;
+}
+
+.role-card:hover::before {
+    left: 100%;
+}
+
+.role-card:hover {
+    transform: translateY(-10px) scale(1.02);
+    box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+}
+
+.card-icon {
+    margin-bottom: 25px;
+}
+
+.student-card .card-icon i {
+    font-size: 4em;
+    color: #4ecdc4;
+}
+
+.teacher-card .card-icon i {
+    font-size: 4em;
+    color: #ff6b6b;
+}
+
+.role-card h4 {
+    font-size: 1.8em;
+    margin-bottom: 15px;
+    color: #333;
+}
+
+.role-card p {
+    font-size: 1.1em;
+    color: #666;
+    margin-bottom: 25px;
+    line-height: 1.5;
+}
+
+.features-list {
+    list-style: none;
+    margin-bottom: 30px;
+    text-align: left;
+}
+
+.features-list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    font-size: 1em;
+    color: #555;
+}
+
+.features-list i {
+    width: 20px;
+    color: #4ecdc4;
+}
+
+.teacher-card .features-list i {
+    color: #ff6b6b;
+}
+
+.role-btn {
+    background: linear-gradient(135deg, #4ecdc4, #44a08d);
+    color: white;
+    border: none;
+    padding: 15px 30px;
+    border-radius: 25px;
+    font-size: 1.1em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.teacher-btn {
+    background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+}
+
+.role-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+}
+
+.role-btn:active {
+    transform: translateY(-1px);
+}
+
+/* Features Overview */
+.features-overview {
+    margin-bottom: 60px;
+    text-align: center;
+}
+
+.features-overview h3 {
+    font-size: 2.2em;
+    color: white;
+    margin-bottom: 40px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.ai-features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 30px;
+}
+
+.ai-feature {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    padding: 30px;
+    color: white;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+.ai-feature:hover {
+    background: rgba(255,255,255,0.25);
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+.ai-feature i {
+    font-size: 2.5em;
+    margin-bottom: 15px;
+    color: #FFD700;
+}
+
+.ai-feature h5 {
+    font-size: 1.3em;
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+
+.ai-feature p {
+    font-size: 1em;
+    opacity: 0.9;
+    line-height: 1.4;
+}
+
+/* Footer */
+.main-footer {
+    text-align: center;
+    padding: 30px 0;
+    color: rgba(255,255,255,0.8);
+    border-top: 1px solid rgba(255,255,255,0.2);
+    margin-top: 40px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .container {
+        padding: 15px;
+    }
+    
+    .logo h1 {
+        font-size: 2.2em;
+    }
+    
+    .hero-content h2 {
+        font-size: 2em;
+    }
+    
+    .role-cards {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+    
+    .role-card {
+        padding: 30px 20px;
+    }
+    
+    .features-list {
+        text-align: center;
+    }
+    
+    .ai-features {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Animation keyframes */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.role-card {
+    animation: fadeInUp 0.8s ease forwards;
+}
+
+.role-card:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.ai-feature {
+    animation: fadeInUp 0.8s ease forwards;
+}
+
+.ai-feature:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.ai-feature:nth-child(3) {
+    animation-delay: 0.4s;
+}

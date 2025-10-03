@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ topic.title }} - PDF Learning Platform</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <button class="back-btn" onclick="window.location.href='/'">
+                <i class="fas fa-arrow-left"></i> Back to Topics
+            </button>
+            <h1><i class="fas fa-bookmark"></i> {{ topic.title }}</h1>
+            <p>{{ topic.description }}</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showTab('quiz')">
+                <i class="fas fa-question-circle"></i> Quiz
+            </button>
+            <button class="tab-btn" onclick="showTab('videos')">
+                <i class="fas fa-play-circle"></i> Videos
+            </button>
+        </div>
+
+        <!-- Quiz Tab -->
+        <div class="tab-content" id="quizTab">
+            <div class="quiz-container">
+                <div class="loading" id="quizLoading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Generating quiz questions...</p>
+                </div>
+                <div class="quiz-content" id="quizContent" style="display: none;">
+                    <div class="quiz-header">
+                        <h3>Quiz: {{ topic.title }}</h3>
+                        <div class="quiz-progress">
+                            <span id="currentQuestion">1</span> / <span id="totalQuestions">5</span>
+                        </div>
+                    </div>
+                    <div class="question-container" id="questionContainer">
+                        <!-- Questions will be populated here -->
+                    </div>
+                    <div class="quiz-navigation">
+                        <button class="nav-btn" id="prevBtn" onclick="previousQuestion()" disabled>
+                            <i class="fas fa-chevron-left"></i> Previous
+                        </button>
+                        <button class="nav-btn primary" id="nextBtn" onclick="nextQuestion()">
+                            Next <i class="fas fa-chevron-right"></i>
+                        </button>
+                        <button class="nav-btn success" id="submitBtn" onclick="submitQuiz()" style="display: none;">
+                            <i class="fas fa-check"></i> Submit Quiz
+                        </button>
+                    </div>
+                </div>
+                <div class="quiz-results" id="quizResults" style="display: none;">
+                    <div class="results-header">
+                        <i class="fas fa-trophy"></i>
+                        <h3>Quiz Complete!</h3>
+                    </div>
+                    <div class="score-display">
+                        <div class="score-circle">
+                            <span id="scorePercentage">0%</span>
+                        </div>
+                        <p>You scored <span id="scoreText">0 out of 0</span></p>
+                    </div>
+                    <button class="nav-btn primary" onclick="restartQuiz()">
+                        <i class="fas fa-redo"></i> Retake Quiz
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Videos Tab -->
+        <div class="tab-content" id="videosTab" style="display: none;">
+            <div class="videos-container">
+                <div class="loading" id="videosLoading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Finding relevant videos...</p>
+                </div>
+                <div class="videos-content" id="videosContent" style="display: none;">
+                    <h3><i class="fas fa-video"></i> Educational Videos for {{ topic.title }}</h3>
+                    <div class="videos-grid" id="videosGrid">
+                        <!-- Videos will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const topicId = {{ topic.id }};
+        let currentQuizData = null;
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let quizScore = 0;
+
+        // Initialize based on URL parameter
+        window.onload = function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const tab = urlParams.get('tab') || 'quiz';
+            showTab(tab);
+        };
+
+        function showTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`[onclick="showTab('${tabName}')"]`).classList.add('active');
+
+            // Show/hide tab content
+            document.querySelectorAll('.tab-content').forEach(content => content.style.display = 'none');
+            document.getElementById(tabName + 'Tab').style.display = 'block';
+
+            // Load content if not already loaded
+            if (tabName === 'quiz' && !currentQuizData) {
+                loadQuiz();
+            } else if (tabName === 'videos') {
+                loadVideos();
+            }
+        }
+
+        function loadQuiz() {
+            fetch(`/quiz/${topicId}`)
+                .then(response => response.json())
+                .then(data => {
+                    currentQuizData = data;
+                    userAnswers = new Array(data.questions.length).fill(-1);
+                    document.getElementById('quizLoading').style.display = 'none';
+                    document.getElementById('quizContent').style.display = 'block';
+                    document.getElementById('totalQuestions').textContent = data.questions.length;
+                    displayQuestion();
+                })
+                .catch(error => {
+                    console.error('Error loading quiz:', error);
+                    document.getElementById('quizLoading').innerHTML = '<p>Error loading quiz. Please try again.</p>';
+                });
+        }
+
+        function displayQuestion() {
+            if (!currentQuizData) return;
+
+            const question = currentQuizData.questions[currentQuestionIndex];
+            const container = document.getElementById('questionContainer');
+            
+            container.innerHTML = `
+                <div class="question">
+                    <h4>${question.question}</h4>
+                    <div class="options">
+                        ${question.options.map((option, index) => `
+                            <label class="option ${userAnswers[currentQuestionIndex] === index ? 'selected' : ''}">
+                                <input type="radio" name="answer" value="${index}" 
+                                       ${userAnswers[currentQuestionIndex] === index ? 'checked' : ''}
+                                       onchange="selectAnswer(${index})">
+                                <span class="option-text">${option}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            // Update navigation
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            document.getElementById('prevBtn').disabled = currentQuestionIndex === 0;
+            
+            const isLastQuestion = currentQuestionIndex === currentQuizData.questions.length - 1;
+            document.getElementById('nextBtn').style.display = isLastQuestion ? 'none' : 'inline-block';
+            document.getElementById('submitBtn').style.display = isLastQuestion ? 'inline-block' : 'none';
+        }
+
+        function selectAnswer(answerIndex) {
+            userAnswers[currentQuestionIndex] = answerIndex;
+            // Update UI to show selection
+            document.querySelectorAll('.option').forEach((option, index) => {
+                option.classList.toggle('selected', index === answerIndex);
+            });
+        }
+
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                displayQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < currentQuizData.questions.length - 1) {
+                currentQuestionIndex++;
+                displayQuestion();
+            }
+        }
+
+        function submitQuiz() {
+            // Calculate score
+            quizScore = 0;
+            currentQuizData.questions.forEach((question, index) => {
+                if (userAnswers[index] === question.correct) {
+                    quizScore++;
+                }
+            });
+
+            // Show results
+            document.getElementById('quizContent').style.display = 'none';
+            document.getElementById('quizResults').style.display = 'block';
+            
+            const percentage = Math.round((quizScore / currentQuizData.questions.length) * 100);
+            document.getElementById('scorePercentage').textContent = percentage + '%';
+            document.getElementById('scoreText').textContent = `${quizScore} out of ${currentQuizData.questions.length}`;
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            userAnswers = new Array(currentQuizData.questions.length).fill(-1);
+            quizScore = 0;
+            document.getElementById('quizResults').style.display = 'none';
+            document.getElementById('quizContent').style.display = 'block';
+            displayQuestion();
+        }
+
+        function loadVideos() {
+            document.getElementById('videosLoading').style.display = 'block';
+            document.getElementById('videosContent').style.display = 'none';
+            
+            fetch(`/videos/${topicId}`)
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('videosLoading').style.display = 'none';
+                    document.getElementById('videosContent').style.display = 'block';
+                    displayVideos(data.videos);
+                })
+                .catch(error => {
+                    console.error('Error loading videos:', error);
+                    document.getElementById('videosLoading').innerHTML = '<p>Error loading videos. Please try again.</p>';
+                });
+        }
+
+        function displayVideos(videos) {
+            const grid = document.getElementById('videosGrid');
+            grid.innerHTML = videos.map(video => `
+                <div class="video-card">
+                    <div class="video-thumbnail">
+                        <img src="${video.thumbnail}" alt="${video.title}" onerror="this.src='https://via.placeholder.com/320x180?text=Video'">
+                        <div class="play-overlay" onclick="playVideo('${video.video_id}')">
+                            <i class="fas fa-play"></i>
+                        </div>
+                    </div>
+                    <div class="video-info">
+                        <h4>${video.title}</h4>
+                        ${video.channel ? `<p class="video-channel"><i class="fas fa-user"></i> ${video.channel}</p>` : ''}
+                        <button class="watch-btn" onclick="playVideo('${video.video_id}')">
+                            <i class="fas fa-external-link-alt"></i> Watch on YouTube
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function playVideo(videoId) {
+            window.open(`https://www.youtube.com/watch?v=${videoId}`, '_blank');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Learning Platform</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="nav-bar">
+                <button class="back-btn" onclick="window.location.href='/'">
+                    <i class="fas fa-arrow-left"></i> Back to Home
+                </button>
+                <div class="nav-title">
+                    <i class="fas fa-user-graduate"></i>
+                    <h1>Student Learning Platform</h1>
+                </div>
+            </div>
+            <p>Transform your PDFs into interactive learning experiences with AI</p>
+        </header>
+
+        <div class="upload-section" id="uploadSection">
+            <div class="upload-box" id="uploadBox">
+                <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                <h3>Upload Your Study Material</h3>
+                <p>Drag and drop your PDF here or click to browse</p>
+                <input type="file" id="pdfInput" accept=".pdf" hidden>
+                <button class="upload-btn" onclick="document.getElementById('pdfInput').click()">
+                    <i class="fas fa-file-pdf"></i> Choose PDF
+                </button>
+            </div>
+            <div class="loading" id="loading" style="display: none;">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Processing your PDF with AI...</p>
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="topics-section" id="topicsSection" style="display: none;">
+            <div class="section-header">
+                <h2><i class="fas fa-list"></i> Topics Extracted from Your PDF</h2>
+                <button class="chat-toggle-btn" id="chatToggleBtn" onclick="toggleChat()">
+                    <i class="fas fa-comments"></i> Chat with PDF
+                </button>
+            </div>
+            <div class="topics-grid" id="topicsGrid">
+                <!-- Topics will be populated here -->
+            </div>
+        </div>
+
+        <!-- PDF Chat Section -->
+        <div class="chat-section" id="chatSection" style="display: none;">
+            <div class="chat-container">
+                <div class="chat-header">
+                    <h3><i class="fas fa-robot"></i> Chat with Your PDF</h3>
+                    <button class="close-chat-btn" onclick="toggleChat()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="chat-messages" id="chatMessages">
+                    <div class="chat-message bot-message">
+                        <div class="message-avatar">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="message-content">
+                            <p>Hi! I'm your AI assistant. I've analyzed your PDF and I'm ready to answer any questions you have about the content. What would you like to know?</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="chat-input-container">
+                    <input type="text" id="chatInput" placeholder="Ask me anything about your PDF..." onkeypress="handleChatKeyPress(event)">
+                    <button id="sendChatBtn" onclick="sendChatMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const pdfInput = document.getElementById('pdfInput');
+        const uploadBox = document.getElementById('uploadBox');
+        const loading = document.getElementById('loading');
+        const topicsSection = document.getElementById('topicsSection');
+        const topicsGrid = document.getElementById('topicsGrid');
+        const chatSection = document.getElementById('chatSection');
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+
+        let currentPdfData = null;
+
+        // Drag and drop functionality
+        uploadBox.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadBox.classList.add('dragover');
+        });
+
+        uploadBox.addEventListener('dragleave', () => {
+            uploadBox.classList.remove('dragover');
+        });
+
+        uploadBox.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadBox.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0 && files[0].type === 'application/pdf') {
+                handleFileUpload(files[0]);
+            }
+        });
+
+        pdfInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFileUpload(e.target.files[0]);
+            }
+        });
+
+        function handleFileUpload(file) {
+            const formData = new FormData();
+            formData.append('pdf', file);
+
+            // Show loading
+            uploadBox.style.display = 'none';
+            loading.style.display = 'block';
+
+            fetch('/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                loading.style.display = 'none';
+                if (data.success) {
+                    currentPdfData = data;
+                    displayTopics(data.topics);
+                } else {
+                    alert('Error: ' + data.error);
+                    uploadBox.style.display = 'block';
+                }
+            })
+            .catch(error => {
+                loading.style.display = 'none';
+                alert('Error uploading file: ' + error);
+                uploadBox.style.display = 'block';
+            });
+        }
+
+        function displayTopics(topics) {
+            topicsGrid.innerHTML = '';
+            topics.forEach(topic => {
+                const topicCard = document.createElement('div');
+                topicCard.className = 'topic-card';
+                topicCard.innerHTML = `
+                    <div class="topic-header">
+                        <h3><i class="fas fa-bookmark"></i> ${topic.title}</h3>
+                    </div>
+                    <p class="topic-description">${topic.description}</p>
+                    <div class="topic-actions">
+                        <button class="action-btn quiz-btn" onclick="openTopic(${topic.id}, 'quiz')">
+                            <i class="fas fa-question-circle"></i> Take Quiz
+                        </button>
+                        <button class="action-btn video-btn" onclick="openTopic(${topic.id}, 'videos')">
+                            <i class="fas fa-play-circle"></i> Watch Videos
+                        </button>
+                    </div>
+                `;
+                topicsGrid.appendChild(topicCard);
+            });
+            topicsSection.style.display = 'block';
+        }
+
+        function openTopic(topicId, type) {
+            window.location.href = `/topic/${topicId}?tab=${type}`;
+        }
+
+        function toggleChat() {
+            if (chatSection.style.display === 'none' || !chatSection.style.display) {
+                chatSection.style.display = 'block';
+                chatSection.classList.add('chat-open');
+            } else {
+                chatSection.style.display = 'none';
+                chatSection.classList.remove('chat-open');
+            }
+        }
+
+        function handleChatKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendChatMessage();
+            }
+        }
+
+        function sendChatMessage() {
+            const message = chatInput.value.trim();
+            if (!message || !currentPdfData) return;
+
+            // Add user message to chat
+            addChatMessage(message, 'user');
+            chatInput.value = '';
+
+            // Show typing indicator
+            showTypingIndicator();
+
+            // Send to backend
+            fetch('/chat', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    message: message,
+                    context: 'pdf_chat'
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideTypingIndicator();
+                if (data.response) {
+                    addChatMessage(data.response, 'bot');
+                } else {
+                    addChatMessage('Sorry, I encountered an error. Please try again.', 'bot');
+                }
+            })
+            .catch(error => {
+                hideTypingIndicator();
+                addChatMessage('Sorry, I encountered an error. Please try again.', 'bot');
+            });
+        }
+
+        function addChatMessage(message, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chat-message ${sender}-message`;
+            
+            const avatar = sender === 'user' ? '<i class="fas fa-user"></i>' : '<i class="fas fa-robot"></i>';
+            
+            // Format the message content
+            const formattedMessage = formatChatMessage(message);
+            
+            messageDiv.innerHTML = `
+                <div class="message-avatar">
+                    ${avatar}
+                </div>
+                <div class="message-content">
+                    ${formattedMessage}
+                </div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function formatChatMessage(message) {
+            // Convert markdown-like formatting to HTML
+            let formatted = message
+                // Bold text **text** -> <strong>text</strong>
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                // Italic text *text* -> <em>text</em>
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                // Code `text` -> <code>text</code>
+                .replace(/`(.*?)`/g, '<code>$1</code>')
+                // Line breaks
+                .replace(/\n/g, '<br>')
+                // Lists - convert bullet points
+                .replace(/^- (.*$)/gim, '• $1')
+                .replace(/^\* (.*$)/gim, '• $1')
+                // Numbers
+                .replace(/^(\d+)\. (.*$)/gim, '<strong>$1.</strong> $2');
+            
+            // Wrap in paragraph if no HTML tags
+            if (!formatted.includes('<')) {
+                formatted = `<p>${formatted}</p>`;
+            } else {
+                // Wrap text segments in paragraphs
+                formatted = formatted.replace(/([^>])\n\n([^<])/g, '$1</p><p>$2');
+                if (!formatted.startsWith('<')) {
+                    formatted = `<p>${formatted}`;
+                }
+                if (!formatted.endsWith('>')) {
+                    formatted = `${formatted}</p>`;
+                }
+            }
+            
+            return formatted;
+        }
+
+        function showTypingIndicator() {
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'chat-message bot-message typing-indicator';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = `
+                <div class="message-avatar">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="message-content">
+                    <div class="typing-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+            `;
+            chatMessages.appendChild(typingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+    </script>
+</body>
+</html>

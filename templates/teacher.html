@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Dashboard - EduAI Platform</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='teacher.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="nav-bar">
+                <button class="back-btn" onclick="window.location.href='/'">
+                    <i class="fas fa-arrow-left"></i> Back to Home
+                </button>
+                <div class="nav-title">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                    <h1>Teacher Dashboard</h1>
+                </div>
+            </div>
+            <p>AI-powered tools to enhance your teaching experience</p>
+        </header>
+
+        <!-- Feature Selection -->
+        <section class="features-section">
+            <div class="feature-cards">
+                <!-- Project Assessment Card -->
+                <div class="feature-card assessment-card" onclick="selectFeature('assessment')">
+                    <div class="card-header">
+                        <i class="fas fa-clipboard-check"></i>
+                        <h3>Project Assessment</h3>
+                    </div>
+                    <p>Upload multiple student projects for AI-powered grading and detailed feedback</p>
+                    <ul class="feature-benefits">
+                        <li><i class="fas fa-check"></i> Automated scoring with confidence levels</li>
+                        <li><i class="fas fa-flag"></i> Smart flagging for manual review</li>
+                        <li><i class="fas fa-chart-bar"></i> Detailed breakdown of marks</li>
+                        <li><i class="fas fa-comments"></i> AI-generated feedback</li>
+                    </ul>
+                    <button class="feature-btn">
+                        <i class="fas fa-upload"></i> Start Assessment
+                    </button>
+                </div>
+
+                <!-- Presentation Creator Card -->
+                <div class="feature-card presentation-card" onclick="selectFeature('presentation')">
+                    <div class="card-header">
+                        <i class="fas fa-images"></i>
+                        <h3>AI Presentation Creator</h3>
+                    </div>
+                    <p>Generate beautiful educational visuals and presentations from any topic</p>
+                    <ul class="feature-benefits">
+                        <li><i class="fas fa-magic"></i> AI-generated educational images</li>
+                        <li><i class="fas fa-palette"></i> Professional visual design</li>
+                        <li><i class="fas fa-edit"></i> Easy customization options</li>
+                        <li><i class="fas fa-download"></i> High-quality downloads</li>
+                    </ul>
+                    <button class="feature-btn">
+                        <i class="fas fa-wand-magic-sparkles"></i> Create Visuals
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Assessment Tool -->
+        <section class="assessment-tool" id="assessmentTool" style="display: none;">
+            <div class="tool-header">
+                <h2><i class="fas fa-clipboard-check"></i> Project Assessment Tool</h2>
+                <button class="close-tool-btn" onclick="closeFeature()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <!-- Step 1: Set Grading Parameters -->
+            <div class="assessment-step" id="gradingSetup">
+                <div class="step-header">
+                    <h3>Step 1: Set Grading Parameters</h3>
+                </div>
+                <div class="grading-form">
+                    <div class="form-group">
+                        <label for="totalMarks">Total Marks:</label>
+                        <input type="number" id="totalMarks" min="1" max="100" value="20" placeholder="Enter total marks">
+                    </div>
+                    <div class="form-group">
+                        <label for="gradingCriteria">Grading Criteria (optional):</label>
+                        <textarea id="gradingCriteria" placeholder="Specify what aspects should be evaluated (e.g., content quality, presentation, originality, technical accuracy)"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="subjectArea">Subject Area:</label>
+                        <select id="subjectArea">
+                            <option value="">Select Subject</option>
+                            <option value="computer-science">Computer Science</option>
+                            <option value="mathematics">Mathematics</option>
+                            <option value="physics">Physics</option>
+                            <option value="chemistry">Chemistry</option>
+                            <option value="biology">Biology</option>
+                            <option value="literature">Literature</option>
+                            <option value="history">History</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <button class="next-step-btn" onclick="nextAssessmentStep()">
+                        <i class="fas fa-arrow-right"></i> Next: Upload Projects
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2: Upload Projects -->
+            <div class="assessment-step" id="projectUpload" style="display: none;">
+                <div class="step-header">
+                    <h3>Step 2: Upload Student Projects</h3>
+                </div>
+                <div class="upload-area">
+                    <div class="multi-upload-box" id="multiUploadBox">
+                        <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                        <h4>Upload Multiple Projects</h4>
+                        <p>Drag and drop files (PDF, DOC, PPT, TXT, JSON, etc.) or click to browse</p>
+                        <input type="file" id="projectInput" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.json,.md" multiple hidden>
+                        <button class="upload-btn" onclick="document.getElementById('projectInput').click()">
+                            <i class="fas fa-file-upload"></i> Choose Projects
+                        </button>
+                    </div>
+                    <div class="uploaded-files" id="uploadedFiles">
+                        <!-- Uploaded files will appear here -->
+                    </div>
+                </div>
+                <div class="assessment-controls">
+                    <button class="back-step-btn" onclick="previousAssessmentStep()">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </button>
+                    <button class="start-assessment-btn" id="startAssessmentBtn" onclick="startAssessment()" disabled>
+                        <i class="fas fa-play"></i> Start Assessment
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 3: Assessment Results -->
+            <div class="assessment-step" id="assessmentResults" style="display: none;">
+                <div class="step-header">
+                    <h3>Step 3: Assessment Results</h3>
+                </div>
+                <div class="results-container" id="resultsContainer">
+                    <!-- Results will be populated here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Presentation Creator Tool -->
+        <section class="presentation-tool" id="presentationTool" style="display: none;">
+            <div class="tool-header">
+                <h2><i class="fas fa-images"></i> AI Presentation Creator</h2>
+                <button class="close-tool-btn" onclick="closeFeature()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="presentation-input">
+                <div class="input-form">
+                    <div class="form-group">
+                        <label for="topicInput">Topic or Subject:</label>
+                        <input type="text" id="topicInput" placeholder="e.g., Photosynthesis, Machine Learning, World War II">
+                    </div>
+                    <div class="form-group">
+                        <label for="detailsInput">Detailed Description:</label>
+                        <textarea id="detailsInput" placeholder="Provide detailed information about what you want to teach. Include key concepts, specific aspects, learning objectives, etc."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="gradeLevel">Grade Level:</label>
+                        <select id="gradeLevel">
+                            <option value="elementary">Elementary (K-5)</option>
+                            <option value="middle">Middle School (6-8)</option>
+                            <option value="high">High School (9-12)</option>
+                            <option value="college">College/University</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="imageCount">Number of Images:</label>
+                        <select id="imageCount">
+                            <option value="auto">Let AI decide</option>
+                            <option value="3">3 images</option>
+                            <option value="5">5 images</option>
+                            <option value="8">8 images</option>
+                            <option value="10">10 images</option>
+                        </select>
+                    </div>
+                    <button class="generate-btn" onclick="generatePresentation()">
+                        <i class="fas fa-wand-magic-sparkles"></i> Generate Presentation
+                    </button>
+                </div>
+            </div>
+
+            <div class="presentation-output" id="presentationOutput" style="display: none;">
+                <div class="generation-progress" id="generationProgress">
+                    <div class="progress-header">
+                        <h4>Generating Your Educational Images...</h4>
+                        <p id="progressText">Analyzing topic and creating detailed descriptions...</p>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                </div>
+                
+                <div class="generated-images" id="generatedImages" style="display: none;">
+                    <!-- Generated images will appear here -->
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="{{ url_for('static', filename='teacher.js') }}"></script>
+</body>
+</html>
